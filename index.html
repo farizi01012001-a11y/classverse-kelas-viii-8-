@@ -9,23 +9,74 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0920;color:#fff;font-family:Arial,sans-serif}
-button,input{font:inherit;border:0;border-radius:10px;padding:12px}button{background:#7955ed;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
-input{background:#211b40;color:white;width:100%;margin:7px 0}input::placeholder{color:#aaa}a{color:#bba5ff}.hidden{display:none!important}
-#loginScreen{min-height:100dvh;display:grid;place-items:center;padding:20px}.login-card,.panel{background:#17132e;border:1px solid #39315d;border-radius:18px;padding:20px}.login-card{width:min(420px,100%)}.login-card button{width:100%;margin-top:8px}
-.logo{font-size:27px;color:#b69aff;font-weight:bold}.muted{color:#aaa3c5;font-size:13px}.error{color:#ff8888;font-size:13px;min-height:18px}.success{color:#8de6b1;font-size:13px}
-header{padding:10px 20px;background:#15112b;display:flex;justify-content:space-between;align-items:center;min-height:65px}.header-user{font-size:12px;color:#c6b9ed}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0920;color:#fff;font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit;border:0;border-radius:10px;padding:12px}
+button{background:#7955ed;color:white;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{background:#211b40;color:white;width:100%;margin:7px 0}
+input::placeholder,textarea::placeholder{color:#aaa}
+select option{background:#211b40;color:white}
+a{color:#bba5ff}
+.hidden{display:none!important}
+#loginScreen{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login-card,.panel{background:#17132e;border:1px solid #39315d;border-radius:18px;padding:20px}
+.login-card{width:min(420px,100%)}
+.login-card button{width:100%;margin-top:8px}
+.logo{font-size:27px;color:#b69aff;font-weight:bold}
+.muted{color:#aaa3c5;font-size:13px}
+.error{color:#ff8888;font-size:13px;min-height:18px}
+.success{color:#8de6b1;font-size:13px}
+header{padding:10px 20px;background:#15112b;display:flex;justify-content:space-between;align-items:center;min-height:65px}
+.header-user{font-size:12px;color:#c6b9ed}
 .layout{display:flex;width:min(100%,calc((100dvh - 65px)*16/9));aspect-ratio:16/9;margin:auto;overflow:hidden;background:#0b0920}
-nav{flex:0 0 185px;background:#15112b;padding:14px;overflow-y:auto}nav button{display:block;width:100%;text-align:left;margin:6px 0;background:#211b40}nav button.active{background:#7955ed}
-main{padding:20px;flex:1;min-width:0;min-height:0;overflow-y:auto}.page h2{margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.panel h3{margin-top:0}.stat{font-size:26px;font-weight:bold;color:#c6aaff}.member,.message,.attendance-item{background:#29214a;padding:12px;border-radius:10px;margin:8px 0}
-.member{display:flex;align-items:center;gap:12px}.avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#7955ed;font-weight:bold}
-.chatbox{height:min(42vh,340px);min-height:180px;overflow:auto;background:#100d22;padding:12px;border-radius:10px}.message{max-width:85%;overflow-wrap:anywhere}.message small{display:block;color:#b69aff;margin-bottom:5px}.message.mine{margin-left:auto;background:#40316d}
-.chat-controls{display:flex;gap:8px;align-items:center}.chat-controls input{flex:1;min-width:0}.chat-controls button{white-space:nowrap}
-#board{display:grid;grid-template-columns:repeat(3,76px);gap:6px}#board button{height:76px;font-size:25px}.empty{color:#aaa3c5;padding:15px;text-align:center}
-.kick-btn{background:#a83255;padding:8px 12px;font-size:12px;margin-left:auto}.admin-tag{font-size:12px;color:#c6aaff;margin-left:auto}.blocked-tag{font-size:12px;color:#ff9999;margin-left:auto}
-@media(orientation:portrait){body::before{content:"CLASSVERSE\A Putar HP kamu ke posisi horizontal untuk menggunakan website.";white-space:pre-line;position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;padding:30px;background:#0b0920;color:#c7a7ff;font-size:22px;font-weight:bold}}
-@media(max-width:650px) and (orientation:landscape){nav{flex-basis:135px;padding:8px}nav button{font-size:11px;padding:9px}main{padding:12px}.panel{padding:12px}.logo{font-size:21px}}
+nav{flex:0 0 185px;background:#15112b;padding:14px;overflow-y:auto}
+nav button{display:block;width:100%;text-align:left;margin:6px 0;background:#211b40}
+nav button.active{background:#7955ed}
+main{padding:20px;flex:1;min-width:0;min-height:0;overflow-y:auto}
+.page h2{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel h3{margin-top:0}
+.stat{font-size:26px;font-weight:bold;color:#c6aaff}
+.member,.message,.attendance-item{background:#29214a;padding:12px;border-radius:10px;margin:8px 0}
+.member{display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#7955ed;font-weight:bold}
+.chatbox{height:min(42vh,340px);min-height:180px;overflow:auto;background:#100d22;padding:12px;border-radius:10px}
+.message{max-width:85%;overflow-wrap:anywhere}
+.message small{display:block;color:#b69aff;margin-bottom:5px}
+.message.mine{margin-left:auto;background:#40316d}
+.chat-controls{display:flex;gap:8px;align-items:center}
+.chat-controls input{flex:1;min-width:0}
+.chat-controls button{white-space:nowrap}
+#board{display:grid;grid-template-columns:repeat(3,76px);gap:6px}
+#board button{height:76px;font-size:25px}
+.empty{color:#aaa3c5;padding:15px;text-align:center}
+.kick-btn{background:#a83255;padding:8px 12px;font-size:12px;margin-left:auto}
+.admin-tag{font-size:12px;color:#c6aaff;margin-left:auto}
+.blocked-tag{font-size:12px;color:#ff9999;margin-left:auto}
+.student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.student-card{background:#211b40;border:1px solid #39315d;border-radius:14px;padding:14px;cursor:pointer}
+.student-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7955ed,#b69aff);font-size:23px;font-weight:bold;margin-bottom:10px}
+.student-card h3{margin:0 0 6px}
+.student-card p{margin:4px 0;color:#c3badc;font-size:13px}
+.student-actions{display:flex;gap:8px;margin-top:10px}
+.student-actions button{flex:1;padding:9px;font-size:12px}
+.danger-btn{background:#a83255}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.form-grid label{font-size:12px;color:#c6b9ed}
+.detail-line{padding:9px 0;border-bottom:1px solid #39315d}
+@media(orientation:portrait){
+ body::before{content:"CLASSVERSE\\A Putar HP kamu ke posisi horizontal untuk menggunakan website.";white-space:pre-line;position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;padding:30px;background:#0b0920;color:#c7a7ff;font-size:22px;font-weight:bold}
+}
+@media(max-width:650px) and (orientation:landscape){
+ nav{flex-basis:135px;padding:8px}
+ nav button{font-size:11px;padding:9px}
+ main{padding:12px}
+ .panel{padding:12px}
+ .logo{font-size:21px}
+ .student-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ .form-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -37,7 +88,13 @@ main{padding:20px;flex:1;min-width:0;min-height:0;overflow-y:auto}.page h2{margi
 <section id="app" class="hidden">
 <header><div><div class="logo">CLASSVERSE</div><small>KELAS VIII</small></div><div style="text-align:right"><div id="headerName" class="header-user"></div><button onclick="logout()">Keluar</button></div></header>
 <div class="layout"><nav>
-<button class="active" onclick="page('home',this)">🏠 Beranda</button><button onclick="page('members',this)">👥 Anggota</button><button onclick="page('chat',this)">💬 Chat kelas</button><button onclick="page('attendance',this)">📋 Absensi</button><button onclick="page('games',this)">🎮 Games</button><button id="adminNav" class="hidden" onclick="page('admin',this)">👑 Admin</button>
+<button class="active" onclick="page('home',this)">🏠 Beranda</button>
+<button onclick="page('members',this)">👥 Anggota</button>
+<button onclick="page('students',this)">🪪 Data Murid</button>
+<button onclick="page('chat',this)">💬 Chat kelas</button>
+<button onclick="page('attendance',this)">📋 Absensi</button>
+<button onclick="page('games',this)">🎮 Games</button>
+<button id="adminNav" class="hidden" onclick="page('admin',this)">👑 Admin</button>
 </nav><main>
 <section id="home" class="page"><h1 id="welcome">Halo!</h1><p class="muted">Selamat datang di ruang digital kelas kita.</p><div class="grid">
 <div class="panel"><h3>👥 Anggota</h3><div class="stat" id="memberCount">-</div><p class="muted">Siswa terdaftar</p></div>
@@ -46,6 +103,31 @@ main{padding:20px;flex:1;min-width:0;min-height:0;overflow-y:auto}.page h2{margi
 <div class="panel"><h3>🎮 Games</h3><p class="muted">Main Tic Tac Toe bergantian.</p><button onclick="page('games')">Main sekarang</button></div>
 </div></section>
 <section id="members" class="page hidden"><h2>👥 Anggota kelas</h2><input id="search" placeholder="Cari nama teman..." oninput="filterMembers()"><div id="memberList"><div class="empty">Memuat anggota...</div></div></section>
+
+<section id="students" class="page hidden">
+<h2>🪪 Data Murid Kelas VIII</h2>
+<p class="muted">Semua anggota yang sudah login dapat melihat profil murid. Hanya admin yang dapat mengelola data.</p>
+<div id="studentAdminPanel" class="panel hidden">
+<h3 id="studentFormTitle">➕ Tambah Data Murid</h3>
+<input id="studentId" type="hidden">
+<div class="form-grid">
+<label>Nama lengkap<input id="studentName" maxlength="70" placeholder="Nama murid"></label>
+<label>Umur<input id="studentAge" type="number" min="1" max="99" placeholder="Contoh: 14"></label>
+<label>Jenis kelamin<select id="studentGender"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></label>
+<label>Kelas<input id="studentClass" maxlength="30" value="VIII" placeholder="Contoh: VIII"></label>
+<label style="grid-column:1/-1">Hobi<input id="studentHobby" maxlength="120" placeholder="Contoh: membaca, olahraga"></label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<button id="studentSaveBtn" onclick="saveStudent()">Simpan Data</button>
+<button style="background:#51486f" onclick="resetStudentForm()">Batal</button>
+</div>
+<p id="studentFormMessage" class="success"></p>
+</div>
+<div style="margin-top:14px"><input id="studentSearch" placeholder="Cari nama murid..." oninput="filterStudents()"></div>
+<div id="studentList" class="student-grid"><div class="empty">Memuat data murid...</div></div>
+<div id="studentDetail" class="panel hidden" style="margin-top:14px"></div>
+</section>
+
 <section id="chat" class="page hidden"><h2>💬 Chat kelas</h2><p class="muted">Pesan dapat dilihat oleh anggota yang login.</p><div class="panel"><div id="chatMessages" class="chatbox"><div class="empty">Memuat pesan...</div></div><div class="chat-controls"><input id="chatInput" placeholder="Tulis pesan..." maxlength="1000" onkeydown="if(event.key==='Enter')sendMessage()"><button id="sendBtn" onclick="sendMessage()">Kirim</button></div><p id="chatError" class="error"></p></div></section>
 <section id="attendance" class="page hidden"><h2>📋 Absensi kelas</h2><div class="panel"><p>Absensi tanggal <b id="todayLabel"></b></p><button id="attendBtn" onclick="attend()">Saya Hadir</button><p id="attendanceStatus" class="success"></p></div><h3>Daftar hadir hari ini</h3><div id="attendanceList"><div class="empty">Memuat absensi...</div></div></section>
 <section id="games" class="page hidden"><h2>🎮 Games</h2><div class="panel"><h3>Tic Tac Toe</h3><p id="gameStatus">Giliran X</p><div id="board"></div><button onclick="resetGame()">Ulangi permainan</button><p class="muted">Mode lokal: dua pemain bergantian pada perangkat yang sama.</p></div></section>
@@ -55,7 +137,7 @@ main{padding:20px;flex:1;min-width:0;min-height:0;overflow-y:auto}.page h2{margi
 const firebaseConfig={apiKey:"AIzaSyCD1mOcdEoCg71RVdfmRJRX6bKSrjF4cbY",authDomain:"classverse-kelas-8.firebaseapp.com",projectId:"classverse-kelas-8",storageBucket:"classverse-kelas-8.firebasestorage.app",messagingSenderId:"1092874448428",appId:"1:1092874448428:web:fecb4f54c146365fb06b89",measurementId:"G-C9B56EQXD4"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
-let currentUser=null,currentName="",isAdmin=false,membersCache=[],attendanceCache=[],stopMembers=null,stopChats=null,stopAttendance=null,stopProfile=null,loadingUid=null,registrationInProgress=false;
+let currentUser=null,currentName="",isAdmin=false,membersCache=[],attendanceCache=[],studentsCache=[],stopMembers=null,stopChats=null,stopAttendance=null,stopProfile=null,stopStudents=null,loadingUid=null,registrationInProgress=false;
 function showError(message){$("error").textContent=message||""}
 function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");showError("")}
 function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").classList.remove("hidden");showError("")}
@@ -93,6 +175,7 @@ function stopListeners(){
  if(stopChats){stopChats();stopChats=null}
  if(stopAttendance){stopAttendance();stopAttendance=null}
  if(stopProfile){stopProfile();stopProfile=null}
+ if(stopStudents){stopStudents();stopStudents=null}
 }
 auth.onAuthStateChanged(async user=>{
  if(registrationInProgress)return;
@@ -114,8 +197,9 @@ async function loadUser(user){
   $("headerName").textContent=currentName+(isAdmin?" • ADMIN":"");
   $("adminNav").classList.toggle("hidden",!isAdmin);
   $("adminInfo").textContent=isAdmin?"Akses admin aktif.":"Akun siswa.";
+  $("studentAdminPanel").classList.toggle("hidden",!isAdmin);
   $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
-  stopListeners();listenProfile(user.uid);listenMembers();listenChats();listenAttendance();
+  stopListeners();listenProfile(user.uid);listenMembers();listenChats();listenAttendance();listenStudents();
  }catch(e){loadingUid=null;showError("Gagal membuka CLASSVERSE: "+e.message)}
 }
 function listenProfile(uid){
@@ -129,9 +213,9 @@ function listenProfile(uid){
  },error=>console.error("Pemantauan profil gagal:",error));
 }
 function page(name,button){
+ if(name==="admin"&&!isAdmin){name="home"}
  document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));$(name).classList.remove("hidden");
  document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));if(button)button.classList.add("active");
- if(name==="admin"&&!isAdmin)page("home");
 }
 function listenMembers(){
  stopMembers=db.collection("users").onSnapshot(snapshot=>{
@@ -177,10 +261,99 @@ async function kickMember(uid,name){
  if(!target||target.role!=="student"){alert("Akun ini tidak bisa di-Kick.");return}
  if(target.status==="blocked"){alert("Akun ini sudah diblokir.");return}
  if(!confirm("Yakin ingin mengeluarkan "+name+" dari CLASSVERSE?"))return;
+ try{await db.collection("users").doc(uid).update({status:"blocked"});alert(name+" berhasil dikeluarkan dari CLASSVERSE.")}
+ catch(e){alert("Gagal meng-Kick akun: "+e.message)}
+}
+
+/* DATA MURID - Firestore saja, tanpa Firebase Storage */
+function listenStudents(){
+ if(stopStudents)stopStudents();
+ stopStudents=db.collection("students").onSnapshot(snapshot=>{
+  studentsCache=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  studentsCache.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  renderStudents(studentsCache);
+ },error=>{
+  $("studentList").innerHTML='<div class="empty">Data murid gagal dimuat: '+escapeHtml(error.message)+'</div>';
+ });
+}
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function renderStudents(list){
+ const box=$("studentList");box.innerHTML="";
+ if(!list.length){box.innerHTML='<div class="empty">Belum ada data murid. Admin bisa menambahkan data pertama.</div>';return}
+ list.forEach(student=>{
+  const card=document.createElement("article");card.className="student-card";
+  const avatar=document.createElement("div");avatar.className="student-avatar";
+  avatar.textContent=(student.name||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
+  const title=document.createElement("h3");title.textContent=student.name||"Tanpa nama";
+  const info=document.createElement("p");info.textContent=(student.className||"Kelas belum diisi")+" • "+(student.age?student.age+" tahun":"Umur belum diisi");
+  const hobby=document.createElement("p");hobby.textContent="Hobi: "+(student.hobby||"Belum diisi");
+  card.append(avatar,title,info,hobby);
+  card.addEventListener("click",()=>showStudentDetail(student.id));
+  if(isAdmin){
+   const actions=document.createElement("div");actions.className="student-actions";
+   const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=e=>{e.stopPropagation();editStudent(student.id)};
+   const del=document.createElement("button");del.textContent="Hapus";del.className="danger-btn";del.onclick=e=>{e.stopPropagation();deleteStudent(student.id)};
+   actions.append(edit,del);card.append(actions);
+  }
+  box.append(card);
+ });
+}
+function filterStudents(){
+ const q=$("studentSearch").value.toLowerCase().trim();
+ renderStudents(studentsCache.filter(s=>(s.name||"").toLowerCase().includes(q)||(s.hobby||"").toLowerCase().includes(q)));
+}
+function showStudentDetail(id){
+ const student=studentsCache.find(s=>s.id===id);if(!student)return;
+ const box=$("studentDetail");box.classList.remove("hidden");
+ box.innerHTML='<h3>Profil Murid</h3>'+
+  '<div class="detail-line"><b>Nama:</b> '+escapeHtml(student.name||"-")+'</div>'+
+  '<div class="detail-line"><b>Umur:</b> '+escapeHtml(student.age||"-")+'</div>'+
+  '<div class="detail-line"><b>Jenis kelamin:</b> '+escapeHtml(student.gender||"-")+'</div>'+
+  '<div class="detail-line"><b>Kelas:</b> '+escapeHtml(student.className||"-")+'</div>'+
+  '<div class="detail-line"><b>Hobi:</b> '+escapeHtml(student.hobby||"-")+'</div>'+
+  '<button style="margin-top:12px" onclick="$(\\'studentDetail\\').classList.add(\\'hidden\\')">Tutup</button>';
+ box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function resetStudentForm(){
+ $("studentId").value="";$("studentName").value="";$("studentAge").value="";
+ $("studentGender").value="";$("studentClass").value="VIII";$("studentHobby").value="";
+ $("studentFormTitle").textContent="➕ Tambah Data Murid";
+ $("studentSaveBtn").textContent="Simpan Data";$("studentFormMessage").textContent="";
+}
+function editStudent(id){
+ if(!isAdmin)return;
+ const s=studentsCache.find(item=>item.id===id);if(!s)return;
+ $("studentId").value=s.id;$("studentName").value=s.name||"";
+ $("studentAge").value=s.age||"";$("studentGender").value=s.gender||"";
+ $("studentClass").value=s.className||"VIII";$("studentHobby").value=s.hobby||"";
+ $("studentFormTitle").textContent="✏️ Edit Data Murid";
+ $("studentSaveBtn").textContent="Simpan Perubahan";
+ $("studentFormMessage").textContent="";$("studentAdminPanel").scrollIntoView({behavior:"smooth"});
+}
+async function saveStudent(){
+ if(!isAdmin||!currentUser)return;
+ const name=cleanName($("studentName").value),ageRaw=$("studentAge").value;
+ const gender=$("studentGender").value,className=cleanName($("studentClass").value),hobby=cleanName($("studentHobby").value);
+ if(!name){$("studentFormMessage").textContent="Nama murid wajib diisi.";return}
+ const age=ageRaw?Number(ageRaw):null;
+ if(age!==null&&(!Number.isInteger(age)||age<1||age>99)){$("studentFormMessage").textContent="Umur harus berupa angka 1 sampai 99.";return}
+ const data={name,age,gender,className:className||"VIII",hobby,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid};
+ const id=$("studentId").value,btn=$("studentSaveBtn");btn.disabled=true;$("studentFormMessage").textContent="Menyimpan...";
  try{
-  await db.collection("users").doc(uid).update({status:"blocked"});
-  alert(name+" berhasil dikeluarkan dari CLASSVERSE.");
- }catch(e){alert("Gagal meng-Kick akun: "+e.message)}
+  if(id)await db.collection("students").doc(id).update(data);
+  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();data.createdBy=currentUser.uid;await db.collection("students").add(data)}
+  resetStudentForm();$("studentFormMessage").textContent="Data murid berhasil disimpan!";
+ }catch(e){$("studentFormMessage").textContent="Gagal menyimpan: "+e.message}
+ finally{btn.disabled=false}
+}
+async function deleteStudent(id){
+ if(!isAdmin)return;
+ const s=studentsCache.find(item=>item.id===id);if(!s)return;
+ if(!confirm("Hapus data "+(s.name||"murid")+"?"))return;
+ try{await db.collection("students").doc(id).delete();$("studentDetail").classList.add("hidden")}
+ catch(e){alert("Gagal menghapus data: "+e.message)}
 }
 function listenChats(){
  stopChats=db.collection("chats").orderBy("createdAt","asc").limit(100).onSnapshot(snapshot=>{
@@ -197,9 +370,8 @@ function listenChats(){
 async function sendMessage(){
  const field=$("chatInput"),text=field.value.trim();if(!text||!currentUser)return;
  const btn=$("sendBtn");btn.disabled=true;$("chatError").textContent="";
- try{
-  await db.collection("chats").add({senderUid:currentUser.uid,senderName:currentName,text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});field.value="";
- }catch(e){$("chatError").textContent="Pesan gagal dikirim: "+e.message}
+ try{await db.collection("chats").add({senderUid:currentUser.uid,senderName:currentName,text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});field.value=""}
+ catch(e){$("chatError").textContent="Pesan gagal dikirim: "+e.message}
  finally{btn.disabled=false;field.focus()}
 }
 function localDate(){
@@ -221,10 +393,8 @@ function renderAttendance(){
 async function attend(){
  if(!currentUser)return;const btn=$("attendBtn");btn.disabled=true;$("attendanceStatus").textContent="Menyimpan absensi...";
  const date=localDate(),id=date+"_"+currentUser.uid;
- try{
-  await db.collection("attendance").doc(id).set({uid:currentUser.uid,displayName:currentName,date,status:"Hadir",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  $("attendanceStatus").textContent="Absensi berhasil dicatat!";
- }catch(e){$("attendanceStatus").textContent="Absensi gagal: "+e.message;btn.disabled=false}
+ try{await db.collection("attendance").doc(id).set({uid:currentUser.uid,displayName:currentName,date,status:"Hadir",createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("attendanceStatus").textContent="Absensi berhasil dicatat!"}
+ catch(e){$("attendanceStatus").textContent="Absensi gagal: "+e.message;btn.disabled=false}
 }
 let board=Array(9).fill(""),turn="X",finished=false;
 function drawBoard(){
