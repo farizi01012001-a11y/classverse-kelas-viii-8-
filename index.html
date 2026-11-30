@@ -4,111 +4,285 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0920">
 <title>CLASSVERSE - KELAS VIII</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0920;color:white;font-family:Arial,sans-serif}
-button,input{font:inherit;border:0;border-radius:10px;padding:12px}
-button{background:#7955ed;color:white;cursor:pointer}
-input{background:#211b40;color:white;width:100%;margin:7px 0}
+
+body{
+  margin:0;
+  background:#0b0920;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+button,input{
+  font:inherit;
+  border:0;
+  border-radius:10px;
+  padding:12px;
+}
+
+button{
+  background:#7955ed;
+  color:white;
+  cursor:pointer;
+}
+
+input{
+  background:#211b40;
+  color:white;
+  width:100%;
+  margin:7px 0;
+}
+
 .hidden{display:none!important}
-#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-card,.panel{background:#17132e;border:1px solid #39315d;border-radius:18px;padding:22px}
+
+#loginScreen{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+
+.login-card,.panel{
+  background:#17132e;
+  border:1px solid #39315d;
+  border-radius:18px;
+  padding:22px;
+}
+
 .login-card{width:min(420px,100%)}
-.login-card button{width:100%;margin-top:8px}
-.logo{font-size:27px;color:#b69aff;font-weight:bold}
-.muted{color:#aaa3c5;font-size:13px}
-header{padding:16px 22px;background:#15112b;display:flex;justify-content:space-between;align-items:center}
-.layout{display:flex;min-height:90vh}
-nav{width:190px;background:#15112b;padding:15px}
-nav button{display:block;width:100%;text-align:left;margin:5px 0;background:#211b40}
-main{padding:22px;flex:1;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.member,.message{background:#29214a;padding:12px;border-radius:10px;margin:8px 0}
-.chatbox{height:300px;overflow:auto;background:#100d22;padding:12px;border-radius:10px}
-.message small{display:block;color:#b69aff;margin-bottom:5px}
-#board button{width:70px;height:70px;font-size:25px;margin:4px}
-@media(max-width:650px){.layout{display:block}nav{width:100%;display:flex;overflow:auto;gap:6px}nav button{min-width:max-content;width:auto}main{padding:14px}}
+
+.login-card button{
+  width:100%;
+  margin-top:8px;
+}
+
+.logo{
+  font-size:27px;
+  color:#b69aff;
+  font-weight:bold;
+}
+
+.muted{
+  color:#aaa3c5;
+  font-size:13px;
+}
+
+header{
+  padding:12px 22px;
+  background:#15112b;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  min-height:65px;
+}
+
+.layout{
+  display:flex;
+  width:min(100%,1600px,calc((100vh - 65px)*16/9));
+  aspect-ratio:16/9;
+  margin:auto;
+  overflow:hidden;
+  background:#0b0920;
+}
+
+nav{
+  flex:0 0 190px;
+  background:#15112b;
+  padding:15px;
+  overflow-y:auto;
+}
+
+nav button{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:5px 0;
+  background:#211b40;
+}
+
+main{
+  padding:22px;
+  flex:1;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.member,.message{
+  background:#29214a;
+  padding:12px;
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.chatbox{
+  height:300px;
+  overflow:auto;
+  background:#100d22;
+  padding:12px;
+  border-radius:10px;
+}
+
+.message small{
+  display:block;
+  color:#b69aff;
+  margin-bottom:5px;
+}
+
+#board{
+  display:grid;
+  grid-template-columns:repeat(3,78px);
+  gap:6px;
+}
+
+#board button{
+  width:78px;
+  height:78px;
+  font-size:25px;
+}
+
+/* Tampilan landscape 16:9 */
+@media (orientation:landscape){
+  .layout{
+    width:min(100%,1600px,calc((100vh - 65px)*16/9));
+  }
+}
+
+/* Petunjuk jika HP masih berdiri */
+@media (orientation:portrait){
+  body::before{
+    content:"CLASSVERSE\A Putar HP kamu ke posisi horizontal untuk menggunakan website.";
+    white-space:pre-line;
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    padding:30px;
+    background:#0b0920;
+    color:#c7a7ff;
+    font-size:22px;
+    font-weight:bold;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <section id="loginScreen">
-<div class="login-card">
-<div class="logo">CLASSVERSE</div>
-<p class="muted">KELAS VIII • Satu kelas, satu dunia</p>
-<div id="loginForm">
-<h2>Selamat datang!</h2>
-<input id="loginName" placeholder="Nama pengguna">
-<input id="loginPass" type="password" placeholder="Kata sandi">
-<button onclick="login()">Masuk</button>
-<p class="muted">Belum punya akun? <a href="#" onclick="showRegister();return false">Daftar</a></p>
-</div>
-<div id="registerForm" class="hidden">
-<h2>Buat akun</h2>
-<input id="regName" placeholder="Nama lengkap">
-<input id="regPass" type="password" placeholder="Kata sandi minimal 6 karakter">
-<button onclick="register()">Daftar sekarang</button>
-<p class="muted">Sudah punya akun? <a href="#" onclick="showLogin();return false">Masuk</a></p>
-</div>
-<p id="error" style="color:#ff8888"></p>
-</div>
+  <div class="login-card">
+    <div class="logo">CLASSVERSE</div>
+    <p class="muted">KELAS VIII • Satu kelas, satu dunia</p>
+
+    <div id="loginForm">
+      <h2>Selamat datang!</h2>
+      <input id="loginName" placeholder="Nama pengguna">
+      <input id="loginPass" type="password" placeholder="Kata sandi">
+      <button onclick="login()">Masuk</button>
+      <p class="muted">Belum punya akun?
+        <a href="#" onclick="showRegister();return false">Daftar</a>
+      </p>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <h2>Buat akun</h2>
+      <input id="regName" placeholder="Nama lengkap">
+      <input id="regPass" type="password" placeholder="Kata sandi minimal 6 karakter">
+      <button onclick="register()">Daftar sekarang</button>
+      <p class="muted">Sudah punya akun?
+        <a href="#" onclick="showLogin();return false">Masuk</a>
+      </p>
+    </div>
+
+    <p id="error" style="color:#ff8888"></p>
+  </div>
 </section>
 
 <section id="app" class="hidden">
-<header><div><div class="logo">CLASSVERSE</div><small>KELAS VIII</small></div><button onclick="logout()">Keluar</button></header>
+
+<header>
+  <div>
+    <div class="logo">CLASSVERSE</div>
+    <small>KELAS VIII</small>
+  </div>
+  <button onclick="logout()">Keluar</button>
+</header>
+
 <div class="layout">
+
 <nav>
-<button onclick="page('home')">🏠 Beranda</button>
-<button onclick="page('members')">👥 Anggota</button>
-<button onclick="page('chat')">💬 Chat kelas</button>
-<button onclick="page('attendance')">📋 Absensi</button>
-<button onclick="page('games')">🎮 Games</button>
+  <button onclick="page('home')">🏠 Beranda</button>
+  <button onclick="page('members')">👥 Anggota</button>
+  <button onclick="page('chat')">💬 Chat kelas</button>
+  <button onclick="page('attendance')">📋 Absensi</button>
+  <button onclick="page('games')">🎮 Games</button>
 </nav>
+
 <main>
+
 <section id="home" class="page">
-<h1 id="welcome">Halo!</h1>
-<p class="muted">Selamat datang di ruang digital kelas kita.</p>
-<div class="grid">
-<div class="panel"><h3>👥 Anggota</h3>Temukan teman sekelas.</div>
-<div class="panel"><h3>💬 Chat</h3>Ngobrol bersama.</div>
-<div class="panel"><h3>📋 Absensi</h3>Catat kehadiran.</div>
-<div class="panel"><h3>🎮 Games</h3>Main bersama.</div>
-</div>
+  <h1 id="welcome">Halo!</h1>
+  <p class="muted">Selamat datang di ruang digital kelas kita.</p>
+
+  <div class="grid">
+    <div class="panel"><h3>👥 Anggota</h3>Temukan teman sekelas.</div>
+    <div class="panel"><h3>💬 Chat</h3>Ngobrol bersama.</div>
+    <div class="panel"><h3>📋 Absensi</h3>Catat kehadiran.</div>
+    <div class="panel"><h3>🎮 Games</h3>Main bersama.</div>
+  </div>
 </section>
+
 <section id="members" class="page hidden">
-<h2>👥 Anggota kelas</h2>
-<input id="search" placeholder="Cari teman..." oninput="filterMembers()">
-<div id="memberList">Memuat anggota...</div>
+  <h2>👥 Anggota kelas</h2>
+  <input id="search" placeholder="Cari teman..." oninput="filterMembers()">
+  <div id="memberList">Memuat anggota...</div>
 </section>
+
 <section id="chat" class="page hidden">
-<h2>💬 Chat kelas</h2>
-<div class="panel">
-<div id="chatMessages" class="chatbox"></div>
-<input id="chatInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button onclick="sendMessage()">Kirim</button>
-</div>
+  <h2>💬 Chat kelas</h2>
+  <div class="panel">
+    <div id="chatMessages" class="chatbox"></div>
+    <input id="chatInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button onclick="sendMessage()">Kirim</button>
+  </div>
 </section>
+
 <section id="attendance" class="page hidden">
-<h2>📋 Absensi</h2>
-<div class="panel">
-<p>Catat kehadiran hari ini.</p>
-<button onclick="attend()">Saya Hadir</button>
-<p id="attendanceStatus"></p>
-</div>
+  <h2>📋 Absensi</h2>
+  <div class="panel">
+    <p>Catat kehadiran hari ini.</p>
+    <button onclick="attend()">Saya Hadir</button>
+    <p id="attendanceStatus"></p>
+  </div>
 </section>
+
 <section id="games" class="page hidden">
-<h2>🎮 Games</h2>
-<div class="panel">
-<h3>Tic Tac Toe</h3>
-<p id="gameStatus">Giliran X</p>
-<div id="board"></div>
-<button onclick="resetGame()">Ulangi</button>
-<p class="muted">Dimainkan bergantian di perangkat yang sama.</p>
-</div>
+  <h2>🎮 Games</h2>
+  <div class="panel">
+    <h3>Tic Tac Toe</h3>
+    <p id="gameStatus">Giliran X</p>
+    <div id="board"></div>
+    <button onclick="resetGame()">Ulangi</button>
+    <p class="muted">Dimainkan bergantian di perangkat yang sama.</p>
+  </div>
 </section>
+
 </main>
 </div>
 </section>
@@ -123,144 +297,285 @@ const firebaseConfig={
  appId:"1:1092874448428:web:fecb4f54c146365fb06b89",
  measurementId:"G-C9B56EQXD4"
 };
+
 firebase.initializeApp(firebaseConfig);
+
 const auth=firebase.auth();
 const db=firebase.firestore();
 const $=id=>document.getElementById(id);
+
 let currentUser=null,currentName="",membersCache=[];
 let stopMembers=null,stopChats=null,registering=false;
 
-function showError(t){$("error").textContent=t}
-function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");showError("")}
-function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").classList.remove("hidden");showError("")}
-function usernameEmail(n){return n.toLowerCase().trim().replace(/[^a-z0-9]/g,"")+"@classverse.local"}
+function showError(t){
+ $("error").textContent=t;
+}
+
+function showRegister(){
+ $("loginForm").classList.add("hidden");
+ $("registerForm").classList.remove("hidden");
+ showError("");
+}
+
+function showLogin(){
+ $("registerForm").classList.add("hidden");
+ $("loginForm").classList.remove("hidden");
+ showError("");
+}
+
+function usernameEmail(n){
+ return n.toLowerCase().trim().replace(/[^a-z0-9]/g,"")+"@classverse.local";
+}
 
 async function register(){
- const name=$("regName").value.trim(),pass=$("regPass").value;
- if(!name||pass.length<6)return showError("Isi nama dan kata sandi minimal 6 karakter.");
+ const name=$("regName").value.trim();
+ const pass=$("regPass").value;
+
+ if(!name||pass.length<6)
+  return showError("Isi nama dan kata sandi minimal 6 karakter.");
+
  registering=true;
+
  try{
   const result=await auth.createUserWithEmailAndPassword(usernameEmail(name),pass);
+
   await db.collection("users").doc(result.user.uid).set({
-   displayName:name,role:"student",status:"approved",
+   displayName:name,
+   role:"student",
+   status:"approved",
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
- }catch(e){showError(e.message)}
- finally{registering=false}
+
+ }catch(e){
+  showError(e.message);
+ }finally{
+  registering=false;
+ }
 }
+
 async function login(){
- const name=$("loginName").value.trim(),pass=$("loginPass").value;
- if(!name||!pass)return showError("Isi nama dan kata sandi.");
- try{await auth.signInWithEmailAndPassword(usernameEmail(name),pass)}
- catch(e){showError("Login gagal. Periksa nama dan kata sandi.")}
+ const name=$("loginName").value.trim();
+ const pass=$("loginPass").value;
+
+ if(!name||!pass)
+  return showError("Isi nama dan kata sandi.");
+
+ try{
+  await auth.signInWithEmailAndPassword(usernameEmail(name),pass);
+ }catch(e){
+  showError("Login gagal. Periksa nama dan kata sandi.");
+ }
 }
+
 async function logout(){
  if(stopMembers)stopMembers();
  if(stopChats)stopChats();
  await auth.signOut();
 }
+
 auth.onAuthStateChanged(async user=>{
  if(registering)return;
+
  if(!user){
   currentUser=null;
   $("app").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   return;
  }
+
  currentUser=user;
+
  try{
   const doc=await db.collection("users").doc(user.uid).get();
-  if(!doc.exists){showError("Profil belum ditemukan. Hubungi admin.");return}
+
+  if(!doc.exists){
+   showError("Profil belum ditemukan. Hubungi admin.");
+   return;
+  }
+
   currentName=doc.data().displayName||"Siswa";
   $("welcome").textContent="Halo, "+currentName+"!";
+
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
-  listenMembers();listenChats();
- }catch(e){showError("Gagal memuat profil: "+e.message)}
+
+  listenMembers();
+  listenChats();
+
+ }catch(e){
+  showError("Gagal memuat profil: "+e.message);
+ }
 });
+
 function page(n){
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
  $(n).classList.remove("hidden");
 }
+
 function listenMembers(){
  if(stopMembers)stopMembers();
+
  stopMembers=db.collection("users").onSnapshot(s=>{
   membersCache=s.docs.map(d=>({uid:d.id,...d.data()}));
   renderMembers(membersCache);
- },e=>{$("memberList").textContent="Gagal memuat: "+e.message});
+ },e=>{
+  $("memberList").textContent="Gagal memuat: "+e.message;
+ });
 }
+
 function renderMembers(list){
  $("memberList").innerHTML="";
- if(!list.length){$("memberList").textContent="Belum ada anggota.";return}
+
+ if(!list.length){
+  $("memberList").textContent="Belum ada anggota.";
+  return;
+ }
+
  list.forEach(m=>{
   const d=document.createElement("div");
-  d.className="member";d.textContent="👤 "+(m.displayName||"Siswa");
+  d.className="member";
+  d.textContent="👤 "+(m.displayName||"Siswa");
   $("memberList").appendChild(d);
  });
 }
+
 function filterMembers(){
  const q=$("search").value.toLowerCase();
- renderMembers(membersCache.filter(m=>(m.displayName||"").toLowerCase().includes(q)));
+ renderMembers(
+  membersCache.filter(m=>
+   (m.displayName||"").toLowerCase().includes(q)
+  )
+ );
 }
+
 function listenChats(){
  if(stopChats)stopChats();
- stopChats=db.collection("chats").orderBy("createdAt","asc").limit(100).onSnapshot(s=>{
-  const box=$("chatMessages");box.innerHTML="";
+
+ stopChats=db.collection("chats")
+ .orderBy("createdAt","asc")
+ .limit(100)
+ .onSnapshot(s=>{
+  const box=$("chatMessages");
+  box.innerHTML="";
+
   s.forEach(d=>{
-   const data=d.data(),el=document.createElement("div");
+   const data=d.data();
+   const el=document.createElement("div");
    el.className="message";
+
    const who=document.createElement("small");
    who.textContent=data.senderName||"Siswa";
+
    const msg=document.createElement("span");
    msg.textContent=data.text||"";
-   el.append(who,msg);box.appendChild(el);
+
+   el.append(who,msg);
+   box.appendChild(el);
   });
+
   box.scrollTop=box.scrollHeight;
- },e=>{$("chatMessages").textContent="Chat gagal dimuat: "+e.message});
+
+ },e=>{
+  $("chatMessages").textContent="Chat gagal dimuat: "+e.message;
+ });
 }
+
 async function sendMessage(){
  const text=$("chatInput").value.trim();
+
  if(!text||!currentUser)return;
+
  $("chatInput").value="";
+
  try{
   await db.collection("chats").add({
-   senderUid:currentUser.uid,senderName:currentName,text,
+   senderUid:currentUser.uid,
+   senderName:currentName,
+   text,
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
- }catch(e){alert("Pesan gagal: "+e.message)}
+ }catch(e){
+  alert("Pesan gagal: "+e.message);
+ }
 }
+
 async function attend(){
  if(!currentUser)return;
+
  const date=new Date().toISOString().slice(0,10);
+
  try{
   await db.collection("attendance").doc(date+"_"+currentUser.uid).set({
-   uid:currentUser.uid,displayName:currentName,date,status:"Hadir",
+   uid:currentUser.uid,
+   displayName:currentName,
+   date,
+   status:"Hadir",
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
+
   $("attendanceStatus").textContent="Absensi berhasil dicatat!";
- }catch(e){$("attendanceStatus").textContent="Gagal: "+e.message}
+
+ }catch(e){
+  $("attendanceStatus").textContent="Gagal: "+e.message;
+ }
 }
-let board=Array(9).fill(""),turn="X",finished=false;
+
+let board=Array(9).fill("");
+let turn="X";
+let finished=false;
+
 function drawBoard(){
  $("board").innerHTML="";
+
  board.forEach((v,i)=>{
-  const b=document.createElement("button");b.textContent=v;
-  b.onclick=()=>play(i);$("board").appendChild(b);
+  const b=document.createElement("button");
+  b.textContent=v;
+  b.onclick=()=>play(i);
+  $("board").appendChild(b);
  });
- $("gameStatus").textContent=finished?"Permainan selesai!":"Giliran "+turn;
+
+ $("gameStatus").textContent=
+  finished?"Permainan selesai!":"Giliran "+turn;
 }
+
 function play(i){
  if(board[i]||finished)return;
+
  board[i]=turn;
- const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+ const wins=[
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+ ];
+
  if(wins.some(line=>line.every(x=>board[x]===turn))){
-  finished=true;drawBoard();$("gameStatus").textContent=turn+" menang!";return;
+  finished=true;
+  drawBoard();
+  $("gameStatus").textContent=turn+" menang!";
+  return;
  }
- if(board.every(Boolean)){finished=true;drawBoard();$("gameStatus").textContent="Seri!";return}
- turn=turn==="X"?"O":"X";drawBoard();
+
+ if(board.every(Boolean)){
+  finished=true;
+  drawBoard();
+  $("gameStatus").textContent="Seri!";
+  return;
+ }
+
+ turn=turn==="X"?"O":"X";
+ drawBoard();
 }
-function resetGame(){board=Array(9).fill("");turn="X";finished=false;drawBoard()}
+
+function resetGame(){
+ board=Array(9).fill("");
+ turn="X";
+ finished=false;
+ drawBoard();
+}
+
 drawBoard();
 </script>
+
 </body>
 </html>
