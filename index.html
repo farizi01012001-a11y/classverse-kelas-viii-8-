@@ -313,7 +313,9 @@ function showStudentDetail(id){
   '<div class="detail-line"><b>Jenis kelamin:</b> '+escapeHtml(student.gender||"-")+'</div>'+
   '<div class="detail-line"><b>Kelas:</b> '+escapeHtml(student.className||"-")+'</div>'+
   '<div class="detail-line"><b>Hobi:</b> '+escapeHtml(student.hobby||"-")+'</div>'+
-  '<button style="margin-top:12px" onclick="$(\\'studentDetail\\').classList.add(\\'hidden\\')">Tutup</button>';
+  '<button id="closeStudentDetail" style="margin-top:12px">Tutup</button>';
+ const closeButton=$("closeStudentDetail");
+ closeButton.addEventListener("click",()=>box.classList.add("hidden"));
  box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function resetStudentForm(){
