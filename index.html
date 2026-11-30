@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLASSVERSE — KELAS 8</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#090b18;color:white;
+  min-height:100vh
+}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.gradient{
+  background:linear-gradient(120deg,#7957ff,#287bff);
+}
+#loginScreen{
+  min-height:100vh;display:flex;
+  align-items:center;justify-content:center;
+  padding:20px;
+  background:radial-gradient(circle at top,#29205d,#090b18 65%);
+}
+.login-box{
+  width:100%;max-width:390px;
+  background:#15182b;border:1px solid #343657;
+  padding:30px;border-radius:22px;
+  text-align:center
+}
+.logo{font-size:30px;font-weight:900}
+.logo span{color:#9a80ff}
+.sub{color:#a4a9c6;margin:12px 0 25px}
+.field{
+  width:100%;padding:14px;margin:7px 0;
+  border-radius:10px;border:1px solid #363b5c;
+  background:#0e1121;color:white;outline:none
+}
+.primary{
+  width:100%;padding:14px;border-radius:10px;
+  color:white;font-weight:bold;margin-top:12px
+}
+.switch{color:#a99aff;margin-top:18px;cursor:pointer}
+#app{display:flex;min-height:100vh}
+.sidebar{
+  width:235px;background:#111427;
+  border-right:1px solid #272b46;
+  padding:23px 15px;flex-shrink:0
+}
+.brand{font-size:22px;font-weight:900;padding:8px 10px 28px}
+.brand span{color:#9a80ff}
+.menu-title{
+  font-size:11px;color:#747b9f;
+  padding:12px 10px
+}
+.nav{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:13px 12px;
+  color:#aeb4d0;background:transparent;
+  border-radius:10px;text-align:left;margin:3px 0
+}
+.nav.active,.nav:hover{background:#29234b;color:white}
+.logout{color:#ff8585}
+.main{flex:1;min-width:0;padding:25px}
+.top{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:25px
+}
+.top h2{font-size:23px}
+.profile{
+  background:#1b2038;padding:9px 14px;
+  border-radius:30px;color:#c6c9e1
+}
+.welcome{
+  padding:28px;border-radius:18px;
+  background:linear-gradient(120deg,#6544d9,#2366cb);
+  margin-bottom:22px
+}
+.welcome h1{font-size:25px;margin-bottom:9px}
+.welcome p{color:#e0dcff}
+.grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin:18px 0
+}
+.card{
+  background:#151a30;border:1px solid #292f4d;
+  border-radius:15px;padding:20px
+}
+.card .emoji{font-size:25px;margin-bottom:13px}
+.card h3{font-size:16px;margin-bottom:8px}
+.muted{color:#9299b8;font-size:13px}
+.page-title{margin:10px 0 20px}
+.member{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid #292f49
+}
+.avatar{
+  width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#5141a5;font-weight:bold
+}
+.online{color:#6be6a2;font-size:12px}
+.chatbox{
+  height:330px;overflow:auto;
+  background:#101429;border-radius:12px;
+  padding:15px;margin:15px 0
+}
+.message{
+  background:#29244b;padding:10px 13px;
+  border-radius:12px;margin:8px 0;
+  max-width:85%;width:fit-content
+}
+.chat-input{display:flex;gap:8px}
+.chat-input input{flex:1;min-width:0}
+.small-btn{
+  padding:12px 16px;border-radius:9px;
+  color:white;background:#6650d8
+}
+.attendance{
+  display:flex;justify-content:space-between;
+  padding:15px 0;border-bottom:1px solid #292f49
+}
+.game-board{
+  display:grid;grid-template-columns:repeat(3,85px);
+  gap:8px;margin:20px 0
+}
+.cell{
+  height:85px;border-radius:12px;
+  background:#25294a;color:white;font-size:30px
+}
+.mobile-menu{display:none}
+@media(max-width:750px){
+  .sidebar{width:70px;padding:15px 8px}
+  .brand{font-size:0;padding:10px 0 25px;text-align:center}
+  .brand:first-letter{font-size:23px}
+  .nav{justify-content:center;font-size:0;padding:14px 5px}
+  .nav span{font-size:20px}
+  .menu-title{display:none}
+  .main{padding:17px 12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .top h2{font-size:18px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="logo">CLASS<span>VERSE</span></div>
+    <p class="sub">KELAS 8 · ONE CLASS, ONE WORLD</p>
+
+    <div id="loginForm">
+      <input class="field" id="loginName" placeholder="Nama pengguna">
+      <input class="field" id="loginPass" type="password" placeholder="Kata sandi">
+      <button class="primary gradient" onclick="login()">MASUK</button>
+      <p class="switch" onclick="showRegister()">Belum punya akun? Daftar</p>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <input class="field" id="regName" placeholder="Nama lengkap">
+      <input class="field" id="regPass" type="password" placeholder="Buat kata sandi">
+      <button class="primary gradient" onclick="register()">BUAT AKUN</button>
+      <p class="switch" onclick="showLogin()">Sudah punya akun? Masuk</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <aside class="sidebar">
+    <div class="brand">CLASS<span>VERSE</span></div>
+    <p class="menu-title">MENU UTAMA</p>
+
+    <button class="nav active" onclick="go('home',this)"><span>🏠</span> Beranda</button>
+    <button class="nav" onclick="go('friends',this)"><span>👥</span> Teman</button>
+    <button class="nav" onclick="go('chat',this)"><span>💬</span> Chat kelas</button>
+    <button class="nav" onclick="go('attendance',this)"><span>📝</span> Absensi</button>
+    <button class="nav" onclick="go('games',this)"><span>🎮</span> Games</button>
+
+    <p class="menu-title">AKUN</p>
+    <button class="nav logout" onclick="logout()"><span>🚪</span> Keluar</button>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h2 id="pageHeading">Beranda</h2>
+      <div class="profile">👤 <span id="userDisplay">Siswa</span></div>
+    </div>
+
+    <!-- HOME -->
+    <section id="home">
+      <div class="welcome">
+        <h1>Halo, <span id="welcomeName">Teman</span>! 👋</h1>
+        <p>Selamat datang di dunia CLASSVERSE KELAS 8.</p>
+      </div>
+
+      <h3>Ruang kelas kita</h3>
+      <div class="grid">
+        <div class="card">
+          <div class="emoji">👥</div>
+          <h3>Teman kelas</h3>
+          <p class="muted">Temukan teman-temanmu.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">💬</div>
+          <h3>Chat bersama</h3>
+          <p class="muted">Ngobrol di ruang kelas.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">📝</div>
+          <h3>Absensi</h3>
+          <p class="muted">Catat kehadiranmu.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">🎮</div>
+          <h3>Games</h3>
+          <p class="muted">Main game sederhana.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">🎙️</div>
+          <h3>Voice room</h3>
+          <p class="muted">Ruang suara akan dikembangkan.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">✨</div>
+          <h3>Komunitas</h3>
+          <p class="muted">Satu kelas, satu dunia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section id="friends" class="hidden">
+      <h3 class="page-title">👥 Teman sekelas</h3>
+      <input class="field" id="searchFriend" placeholder="Cari nama teman..." oninput="searchFriends()">
+      <div id="memberList"></div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="chat" class="hidden">
+      <h3>💬 Ruang Chat Kelas</h3>
+      <p class="muted">Tempat ngobrol bersama teman.</p>
+      <div class="chatbox" id="chatMessages">
+        <div class="message">Selamat datang di chat CLASSVERSE! 🎉</div>
+      </div>
+      <div class="chat-input">
+        <input class="field" id="chatInput" placeholder="Tulis pesan...">
+        <button class="small-btn" onclick="sendMessage()">Kirim</button>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section id="attendance" class="hidden">
+      <h3 class="page-title">📝 Absensi Kelas</h3>
+      <div class="card">
+        <p>Nama: <b id="attendanceName"></b></p>
+        <p class="muted" style="margin-top:8px">Pilih kehadiran hari ini.</p>
+        <button class="small-btn" style="margin-top:15px" onclick="attend()">HADIR</button>
+        <p id="attendanceResult" style="margin-top:15px"></p>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section id="games" class="hidden">
+      <h3 class="page-title">🎮 Tic Tac Toe</h3>
+      <p class="muted">Mainkan game sederhana di CLASSVERSE.</p>
+      <div class="game-board" id="gameBoard"></div>
+      <p id="gameStatus">Giliran X</p>
+      <button class="small-btn" onclick="resetGame()">Ulangi game</button>
+    </section>
+
+  </main>
+</div>
+
+<script>
+let currentUser = "";
+let members = JSON.parse(localStorage.getItem("cv_members") || "[]");
+let messages = JSON.parse(localStorage.getItem("cv_messages") || "[]");
+
+function showRegister(){
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+}
+function showLogin(){
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+}
+function register(){
+  const name=document.getElementById("regName").value.trim();
+  const pass=document.getElementById("regPass").value;
+  if(!name || !pass){alert("Isi semua kolom dulu!");return}
+  if(members.some(m=>m.name.toLowerCase()===name.toLowerCase())){
+    alert("Nama pengguna sudah digunakan.");return;
+  }
+  members.push({name:name,password:pass});
+  localStorage.setItem("cv_members",JSON.stringify(members));
+  alert("Akun demo berhasil dibuat! Silakan masuk.");
+  document.getElementById("loginName").value=name;
+  showLogin();
+}
+function login(){
+  const name=document.getElementById("loginName").value.trim();
+  const pass=document.getElementById("loginPass").value;
+  const found=members.find(m=>m.name.toLowerCase()===name.toLowerCase() && m.password===pass);
+  if(!found){alert("Akun tidak ditemukan. Daftar dulu ya!");return}
+  currentUser=found.name;
+  openApp();
+}
+function openApp(){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("welcomeName").textContent=currentUser;
+  document.getElementById("userDisplay").textContent=currentUser;
+  document.getElementById("attendanceName").textContent=currentUser;
+  renderMembers();
+  renderMessages();
+  resetGame();
+}
+function logout(){
+  currentUser="";
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+function go(page,button){
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+  button.classList.add("active");
+  const titles={home:"Beranda",friends:"Teman",chat:"Chat Kelas",attendance:"Absensi",games:"Games"};
+  document.getElementById("pageHeading").textContent=titles[page];
+}
+function renderMembers(){
+  const list=document.getElementById("memberList");
+  list.innerHTML="";
+  members.forEach(m=>{
+    const item=document.createElement("div");
+    item.className="member";
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    avatar.textContent=m.name.charAt(0).toUpperCase();
+    const info=document.createElement("div");
+    const name=document.createElement("b");
+    name.textContent=m.name;
+    const status=document.createElement("div");
+    status.className="muted";
+    status.textContent=m.name===currentUser?"Akun kamu":"Anggota CLASSVERSE";
+    info.append(name,status);
+    item.append(avatar,info);
+    list.append(item);
+  });
+}
+function searchFriends(){
+  const q=document.getElementById("searchFriend").value.toLowerCase();
+  document.querySelectorAll("#memberList .member").forEach(item=>{
+    item.style.display=item.textContent.toLowerCase().includes(q)?"flex":"none";
+  });
+}
+function sendMessage(){
+  const input=document.getElementById("chatInput");
+  const text=input.value.trim();
+  if(!text)return;
+  messages.push({name:currentUser,text});
+  localStorage.setItem("cv_messages",JSON.stringify(messages));
+  input.value="";
+  renderMessages();
+}
+function renderMessages(){
+  const box=document.getElementById("chatMessages");
+  box.innerHTML="";
+  messages.forEach(m=>{
+    const msg=document.createElement("div");
+    msg.className="message";
+    const sender=document.createElement("b");
+    sender.textContent=m.name+": ";
+    const content=document.createElement("span");
+    content.textContent=m.text;
+    msg.append(sender,content);
+    box.append(msg);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+document.getElementById("chatInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendMessage();
+});
+function attend(){
+  const today=new Date().toLocaleDateString("id-ID");
+  localStorage.setItem("cv_attend_"+currentUser,today);
+  document.getElementById("attendanceResult").textContent="✅ Kamu tercatat hadir pada "+today;
+}
+
+/* TIC TAC TOE */
+let board=["","","","","","","","",""];
+let turn="X",finished=false;
+function drawGame(){
+  const area=document.getElementById("gameBoard");
+  area.innerHTML="";
+  board.forEach((v,i)=>{
+    const b=document.createElement("button");
+    b.className="cell";
+    b.textContent=v;
+    b.onclick=()=>play(i);
+    area.append(b);
+  });
+  document.getElementById("gameStatus").textContent=finished?"Game selesai!": "Giliran "+turn;
+}
+function play(i){
+  if(board[i] || finished)return;
+  board[i]=turn;
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  if(wins.some(w=>w.every(n=>board[n]===turn))){
+    finished=true;
+    document.getElementById("gameStatus").textContent=turn+" menang! 🎉";
+  }else if(board.every(Boolean)){
+    finished=true;
+    document.getElementById("gameStatus").textContent="Seri!";
+  }else turn=turn==="X"?"O":"X";
+  drawGame();
+}
+function resetGame(){
+  board=["","","","","","","","",""];
+  turn="X";finished=false;drawGame();
+}
+</script>
+</body>
+</html>
