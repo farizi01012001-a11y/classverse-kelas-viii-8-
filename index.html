@@ -105,9 +105,20 @@ nav button.active{background:#7955ed}main{padding:16px;flex:1;min-width:0;min-he
 <section id="admin" class="page hidden"><h2>👑 Panel Admin</h2><div class="panel"><h3>Informasi admin</h3><p id="adminInfo" class="success">Memeriksa akses...</p><p class="muted">Admin dapat mengeluarkan akun siswa dari CLASSVERSE.</p></div><h3>Daftar anggota</h3><div id="adminMemberList"></div></section>
 </main></div></section>
 <script>
+// Inisialisasi elemen UI lebih dulu agar tombol login/daftar tetap bisa bekerja
+// meskipun skrip Firebase gagal dimuat dari jaringan.
+const $=id=>document.getElementById(id);
 const firebaseConfig={apiKey:"AIzaSyCD1mOcdEoCg71RVdfmRJRX6bKSrjF4cbY",authDomain:"classverse-kelas-8.firebaseapp.com",projectId:"classverse-kelas-8",storageBucket:"classverse-kelas-8.firebasestorage.app",messagingSenderId:"1092874448428",appId:"1:1092874448428:web:fecb4f54c146365fb06b89",measurementId:"G-C9B56EQXD4"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+let auth=null,db=null,firebaseInitError=null;
+try{
+ if(!window.firebase) throw new Error("Firebase SDK belum berhasil dimuat. Periksa koneksi internet atau pemblokir konten.");
+ firebase.initializeApp(firebaseConfig);
+ auth=firebase.auth();
+ db=firebase.firestore();
+}catch(initError){
+ firebaseInitError=initError;
+ console.error("CLASSVERSE Firebase initialization error:",initError);
+}
 let currentUser=null,currentName="",isAdmin=false,membersCache=[],studentsCache=[],comicsCache=[],stopMembers=null,stopChats=null,stopAttendance=null,stopProfile=null,stopStudents=null,stopComics=null,loadingUid=null,registrationInProgress=false,activeComic=null,activeComicPage=0;
 function showError(message){const el=$("error");el.textContent=message||"";el.style.display=message?"block":"none"}
 function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");showError("")}
@@ -115,15 +126,15 @@ function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").cl
 function usernameEmail(name){return name.toLowerCase().trim().replace(/[^a-z0-9]/g,"")+"@classverse.local"}
 function cleanName(name){return name.trim().replace(/\s+/g," ")}
 function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?"Memproses...":label}
+if(firebaseInitError){
+ window.addEventListener("DOMContentLoaded",()=>showError("Layanan login belum tersambung: "+firebaseInitError.message+" Muat ulang halaman setelah koneksi stabil."));
+}
 async function register(){
+ if(!auth||!db)return showError("Login/pendaftaran belum tersambung ke Firebase. "+(firebaseInitError?firebaseInitError.message:"Muat ulang halaman dan periksa koneksi internet."));
  const name=cleanName($("regName").value),pass=$("regPass").value,email=usernameEmail(name);
  if(!name||!/[a-z0-9]/i.test(name))return showError("Masukkan nama pengguna yang valid.");
  if(pass.length<6)return showError("Kata sandi minimal 6 karakter.");
  const btn=$("registerBtn");setBusy(btn,true,"Daftar");registrationInProgress=true;
  try{const result=await auth.createUserWithEmailAndPassword(email,pass);await result.user.updateProfile({displayName:name});
  await db.collection("users").doc(result.user.uid).set({displayName:name,role:"student",status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()});showError("");await loadUser(result.user)}
- catch(e){console.error("CLASSVERSE register error:",e);const messages={"auth/email-already-in-use":"Nama pengguna sudah dipakai. Coba nama lain.","auth/operation-not-allowed":"Pendaftaran belum diaktifkan. Admin perlu mengaktifkan Email/Password di Firebase Authentication.","auth/weak-password":"Kata sandi terlalu lemah. Gunakan minimal 6 karakter.","auth/network-request-failed":"Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.","permission-denied":"Akun autentikasi berhasil dibuat, tetapi profil ditolak Firestore. Periksa Firestore Rules."};showError(messages[e.code]||("Pendaftaran gagal ("+(e.code||"error")+"): "+(e.message||"Terjadi kesalahan.")))}
- finally{registrationInProgress=false;setBusy(btn,false,"Daftar")}
-}
-async function login(){const name=cleanName($("loginName").value),pass=$("loginPass").value;if(!name||!pass)return showError("Isi nama pengguna dan kata sandi.");
- const btn=$("loginBtn");setBusy(btn,true,
+ catch(e){console.error("CLASSVERSE register error:",e);const messages={"auth/email-already-in-use":"Nama pengguna sudah dipakai. Cob
