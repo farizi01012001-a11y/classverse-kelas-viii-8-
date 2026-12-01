@@ -236,18 +236,50 @@ function updateLocalVideoPreview(stream){
 async function flipVoiceCamera(){
  if(!localVoiceStream||screenShareStream)return;
  const oldTrack=localVoiceStream.getVideoTracks()[0];
+ if(!oldTrack){setVoiceStatus("Kamera sedang dimatikan. Nyalakan kamera dulu untuk membaliknya.",true);return;}
  const nextFacing=currentCameraFacing==="user"?"environment":"user";
+ const oldSettings=oldTrack.getSettings?oldTrack.getSettings():{};
+ const oldDeviceId=oldSettings.deviceId||null;
+ const audioTracks=localVoiceStream.getAudioTracks();
  try{
-  const cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:nextFacing}},audio:false});
+  // Lepaskan track lama lebih dahulu. Sebagian HP Android tidak mengizinkan
+  // dua kamera dibuka bersamaan dan akan menghasilkan "Could not start video source".
+  await replaceOutgoingVideoTrack(null);
+  localVoiceStream.removeTrack(oldTrack);
+  oldTrack.stop();
+  await new Promise(resolve=>setTimeout(resolve,250));
+
+  let videoDevices=[];
+  try{videoDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");}catch(_e){}
+  const alternate=videoDevices.find(d=>d.deviceId&&d.deviceId!==oldDeviceId);
+  let cameraStream=null;
+  const attempts=[];
+  if(alternate)attempts.push({deviceId:{exact:alternate.deviceId}});
+  attempts.push({facingMode:{ideal:nextFacing}});
+  attempts.push(true);
+  let lastError=null;
+  for(const videoConstraint of attempts){
+   try{cameraStream=await navigator.mediaDevices.getUserMedia({video:videoConstraint,audio:false});break;}
+   catch(err){lastError=err;}
+  }
+  if(!cameraStream)throw lastError||new Error("Kamera tidak tersedia");
   const newTrack=cameraStream.getVideoTracks()[0];
-  await replaceOutgoingVideoTrack(newTrack);
-  if(oldTrack){localVoiceStream.removeTrack(oldTrack);oldTrack.stop();}
   localVoiceStream.addTrack(newTrack);
+  await replaceOutgoingVideoTrack(newTrack);
   currentCameraFacing=nextFacing;
   updateLocalVideoPreview(localVoiceStream);
-  setVoiceStatus(nextFacing==="environment"?"Kamera belakang aktif.":"Kamera depan aktif.");
+  setVoiceStatus(alternate?"Kamera berhasil diganti.":(nextFacing==="environment"?"Permintaan kamera belakang dikirim.":"Permintaan kamera depan dikirim."));
  }catch(e){
-  setVoiceStatus("Tidak bisa membalik kamera: "+(e.name==="OverconstrainedError"?"Kamera yang dipilih tidak tersedia.":e.message),true);
+  // Jika kamera tujuan gagal dibuka, coba pulihkan kamera sebelumnya.
+  try{
+   const restoreConstraints=oldDeviceId?{deviceId:{exact:oldDeviceId}}:{facingMode:{ideal:currentCameraFacing}};
+   const restored=await navigator.mediaDevices.getUserMedia({video:restoreConstraints,audio:false});
+   const restoredTrack=restored.getVideoTracks()[0];
+   localVoiceStream.addTrack(restoredTrack);
+   await replaceOutgoingVideoTrack(restoredTrack);
+   updateLocalVideoPreview(localVoiceStream);
+  }catch(restoreError){console.warn("Pemulihan kamera gagal:",restoreError);}
+  setVoiceStatus("Tidak bisa membalik kamera. Pastikan izin kamera aktif dan tutup aplikasi lain yang sedang memakai kamera. Detail: "+(e&&e.message?e.message:"kamera tidak tersedia"),true);
  }
 }
 async function toggleScreenShare(){
