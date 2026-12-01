@@ -56,8 +56,8 @@ nav button.active{background:#7955ed}main{padding:16px;flex:1;min-width:0;min-he
 <body>
 <section id="loginScreen"><div class="login-card">
 <div class="login-brand"><div class="login-mark">✦</div><div class="logo">CLASSVERSE</div><p class="muted">KELAS VIII • Satu kelas, satu dunia</p></div>
-<form id="loginForm" class="auth-form" onsubmit="return false;"><h2>Selamat datang!</h2><p class="muted">Masuk untuk melanjutkan ke ruang kelas digital.</p><label for="loginName">Nama pengguna</label><input id="loginName" placeholder="Masukkan nama pengguna" autocomplete="username" required><label for="loginPass">Kata sandi</label><input id="loginPass" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required><button id="loginBtn" type="button" onclick="login()">Masuk ke CLASSVERSE</button><p class="auth-switch">Belum punya akun? <a href="#" onclick="showRegister();return false">Buat akun</a></p></form>
-<form id="registerForm" class="auth-form hidden" onsubmit="return false;"><h2>Buat akun baru</h2><p class="muted">Daftar untuk bergabung dengan kelas VIII.</p><label for="regName">Nama pengguna</label><input id="regName" placeholder="Buat nama pengguna" autocomplete="username" maxlength="40" required><label for="regPass">Kata sandi</label><input id="regPass" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" minlength="6" required><button id="registerBtn" type="button" onclick="register()">Daftar sekarang</button><p class="auth-switch">Sudah punya akun? <a href="#" onclick="showLogin();return false">Masuk</a></p></form>
+<form id="loginForm" class="auth-form" onsubmit="return false;"><h2>Selamat datang!</h2><p class="muted">Masuk untuk melanjutkan ke ruang kelas digital.</p><label for="loginName">Nama pengguna</label><input id="loginName" placeholder="Masukkan nama pengguna" autocomplete="username" required><label for="loginPass">Kata sandi</label><input id="loginPass" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required><button id="loginBtn" type="button">Masuk ke CLASSVERSE</button><p class="auth-switch">Belum punya akun? <a href="#" id="showRegisterLink">Buat akun</a></p></form>
+<form id="registerForm" class="auth-form hidden" onsubmit="return false;"><h2>Buat akun baru</h2><p class="muted">Daftar untuk bergabung dengan kelas VIII.</p><label for="regName">Nama pengguna</label><input id="regName" placeholder="Buat nama pengguna" autocomplete="username" maxlength="40" required><label for="regPass">Kata sandi</label><input id="regPass" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" minlength="6" required><button id="registerBtn" type="button">Daftar sekarang</button><p class="auth-switch">Sudah punya akun? <a href="#" id="showLoginLink">Masuk</a></p></form>
 <p id="error" class="error" role="status" aria-live="polite"></p><div class="auth-hint">🔒 Akun CLASSVERSE digunakan khusus untuk anggota kelas. Jangan bagikan kata sandimu kepada siapa pun.</div></div></section>
 <section id="app" class="hidden">
 <header><div><div class="logo">CLASSVERSE</div><small>KELAS VIII</small></div><div style="text-align:right"><div id="headerName" class="header-user"></div><button onclick="logout()">Keluar</button></div></header>
@@ -123,6 +123,11 @@ let currentUser=null,currentName="",isAdmin=false,membersCache=[],studentsCache=
 function showError(message){const el=$("error");el.textContent=message||"";el.style.display=message?"block":"none"}
 function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");showError("")}
 function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").classList.remove("hidden");showError("")}
+// Pasang event listener langsung pada kontrol autentikasi.
+$("showRegisterLink").addEventListener("click",event=>{event.preventDefault();showRegister()});
+$("showLoginLink").addEventListener("click",event=>{event.preventDefault();showLogin()});
+$("loginBtn").addEventListener("click",()=>login());
+$("registerBtn").addEventListener("click",()=>register());
 function usernameEmail(name){return name.toLowerCase().trim().replace(/[^a-z0-9]/g,"")+"@classverse.local"}
 function cleanName(name){return name.trim().replace(/\s+/g," ")}
 function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?"Memproses...":label}
@@ -136,5 +141,4 @@ async function register(){
  if(pass.length<6)return showError("Kata sandi minimal 6 karakter.");
  const btn=$("registerBtn");setBusy(btn,true,"Daftar");registrationInProgress=true;
  try{const result=await auth.createUserWithEmailAndPassword(email,pass);await result.user.updateProfile({displayName:name});
- await db.collection("users").doc(result.user.uid).set({displayName:name,role:"student",status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()});showError("");await loadUser(result.user)}
- catch(e){console.error("CLASSVERSE register error:",e);const messages={"auth/email-already-in-use":"Nama pengguna sudah dipakai. Cob
+ await db.collection("users").doc(result.user.uid).set(
