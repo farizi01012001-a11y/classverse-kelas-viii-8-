@@ -176,7 +176,7 @@ function playClassSound(type){
   (patterns[type]||patterns.click).forEach(([freq,delay,duration])=>{const osc=soundAudioContext.createOscillator(),gain=soundAudioContext.createGain(),start=soundAudioContext.currentTime+delay;osc.type="sine";osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.015);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(soundAudioContext.destination);osc.start(start);osc.stop(start+duration+.02)});
  }catch(e){console.debug("Efek suara tidak tersedia:",e)}
 }
-let introStarted=false;
+let introStarted=false,userReady=false;
 function startIntroSequence(){
  if(introStarted)return;introStarted=true;
  const btn=$("introStartBtn"),loading=$("introLoading"),fill=$("introProgressFill"),label=$("introProgressText");
@@ -185,7 +185,7 @@ function startIntroSequence(){
  const timer=setInterval(()=>{
   progress=Math.min(100,progress+Math.floor(Math.random()*5)+2);
   fill.style.width=progress+"%";label.textContent="SCANNING • "+String(progress).padStart(2,"0")+"%";
-  if(progress>=100){clearInterval(timer);label.textContent="ACCESS GRANTED • 100%";setTimeout(()=>{$("introScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden");},650)}
+  if(progress>=100){clearInterval(timer);label.textContent="ACCESS GRANTED • 100%";setTimeout(()=>{$("introScreen").classList.add("hidden");if(auth.currentUser&&userReady){$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden")}else{$("app").classList.add("hidden");$("loginScreen").classList.remove("hidden")}},650)}
  },105);
 }
 function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden");showError("")}
@@ -199,7 +199,7 @@ async function register(){
  if(pass.length<6)return showError("Kata sandi minimal 6 karakter.");
  const btn=$("registerBtn");setBusy(btn,true,"Daftar");registrationInProgress=true;
  try{const result=await auth.createUserWithEmailAndPassword(email,pass);await result.user.updateProfile({displayName:name});
- await db.collection("users").doc(result.user.uid).set({displayName:name,role:"student",status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()});showError("");await loadUser(result.user)}
+ await db.collection("users").doc(result.user.uid).set({displayName:name,role:"student",status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()});showError("");await loadUser(result.user);$("introScreen").classList.add("hidden");$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden")}
  catch(e){console.error("CLASSVERSE register error:",e);const messages={"auth/email-already-in-use":"Nama pengguna sudah dipakai. Coba nama lain.","auth/operation-not-allowed":"Pendaftaran belum diaktifkan. Admin perlu mengaktifkan Email/Password di Firebase Authentication.","auth/weak-password":"Kata sandi terlalu lemah. Gunakan minimal 6 karakter.","auth/network-request-failed":"Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.","permission-denied":"Akun autentikasi berhasil dibuat, tetapi profil ditolak Firestore. Periksa Firestore Rules."};showError(messages[e.code]||("Pendaftaran gagal ("+(e.code||"error")+"): "+(e.message||"Terjadi kesalahan.")))}
  finally{registrationInProgress=false;setBusy(btn,false,"Daftar")}
 }
@@ -207,13 +207,13 @@ async function login(){const name=cleanName($("loginName").value),pass=$("loginP
  const btn=$("loginBtn");setBusy(btn,true,"Masuk");try{await auth.signInWithEmailAndPassword(usernameEmail(name),pass);showError("")}catch(e){showError("Login gagal. Periksa nama pengguna dan kata sandi.")}finally{setBusy(btn,false,"Masuk")}}
 async function logout(){if(voiceJoined||localVoiceStream)await leaveVoice();await markPresenceOffline();stopPresenceHeartbeat();stopListeners();loadingUid=null;await auth.signOut()}
 function stopListeners(){[stopMembers,stopChats,stopAttendance,stopProfile,stopStudents,stopComics,stopPrivateChats,stopPrivateMessages,stopPrivateDoc].forEach(fn=>{if(fn)fn()});stopMembers=stopChats=stopAttendance=stopProfile=stopStudents=stopComics=stopPrivateChats=stopPrivateMessages=stopPrivateDoc=null;activePrivateChatId=null;activePrivateUid="";if(typingClearTimer)clearTimeout(typingClearTimer)}
-auth.onAuthStateChanged(async user=>{if(registrationInProgress)return;if(!user){stopPresenceHeartbeat();currentUser=null;currentName="";isAdmin=false;loadingUid=null;stopListeners();$("app").classList.add("hidden");$("loginScreen").classList.add("hidden");$("introScreen").classList.remove("hidden");introStarted=false;return}if(loadingUid===user.uid)return;await loadUser(user)});
+auth.onAuthStateChanged(async user=>{if(registrationInProgress)return;if(!user){stopPresenceHeartbeat();currentUser=null;currentName="";isAdmin=false;userReady=false;loadingUid=null;stopListeners();$("app").classList.add("hidden");$("loginScreen").classList.add("hidden");$("introScreen").classList.remove("hidden");introStarted=false;return}if(loadingUid===user.uid)return;$("app").classList.add("hidden");$("loginScreen").classList.add("hidden");$("introScreen").classList.remove("hidden");await loadUser(user)});
 async function loadUser(user){loadingUid=user.uid;currentUser=user;try{const ref=db.collection("users").doc(user.uid);let doc=await ref.get();if(!doc.exists){await ref.set({displayName:user.displayName||"Siswa",role:"student",status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()});doc=await ref.get()}
  const data=doc.data();if(data.status==="blocked"){await auth.signOut();throw new Error("Akun ini telah dikeluarkan dari CLASSVERSE. Hubungi admin.")}
  currentName=data.displayName||user.displayName||"Siswa";currentAvatar=data.avatar||"";currentBio=data.bio||"";pendingAvatar=currentAvatar;const adminDoc=await db.collection("admins").doc(user.uid).get();isAdmin=adminDoc.exists&&adminDoc.data().role==="admin";
  $("welcome").textContent="Halo, "+currentName+"!";$("headerName").textContent=currentName+(isAdmin?" • ADMIN":"");$("profileDisplayName").value=currentName;$("profileBio").value=currentBio;renderProfileAvatar();$("adminNav").classList.toggle("hidden",!isAdmin);
  $("adminInfo").textContent=isAdmin?"Akses admin aktif.":"Akun siswa.";["studentAdminPanel","comicAdminPanel"].forEach(id=>$(id).classList.toggle("hidden",!isAdmin));
- $("introScreen").classList.add("hidden");$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");stopListeners();listenProfile(user.uid);listenMembers();listenChats();listenPrivateConversations();listenAttendance();listenStudents();listenComics();startPresenceHeartbeat();markPresenceOnline();
+ userReady=true;stopListeners();listenProfile(user.uid);listenMembers();listenChats();listenPrivateConversations();listenAttendance();listenStudents();listenComics();startPresenceHeartbeat();markPresenceOnline();
  }catch(e){loadingUid=null;showError("Gagal membuka CLASSVERSE: "+e.message)}}
 function avatarFallback(name){return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="60" fill="#7955ed"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="52" fill="white">${(name||"S").trim().charAt(0).toUpperCase()}</text></svg>`)}
 function renderProfileAvatar(){const img=$("profileAvatarPreview");if(img)img.src=pendingAvatar||currentAvatar||avatarFallback(currentName)}
