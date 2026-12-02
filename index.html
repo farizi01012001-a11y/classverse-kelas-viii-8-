@@ -309,26 +309,42 @@ function watchEmbedSource(raw){
  if(/\.(mp4|webm|ogg)(?:$)/i.test(u.pathname))return {kind:"video",src:u.href};
  return {kind:"iframe",src:u.href};
 }
+
 function openWatchPlayer(id){
- const item=watchItems.find(x=>x.id===id);if(!item||!item.url)return;
- const holder=$("watchPlayerFrame");holder.innerHTML="";
+ const item=watchItems.find(x=>x.id===id);
+ if(!item||!item.url)return;
+
+ const holder=$("watchPlayerFrame");
+ holder.innerHTML="";
+
  $("watchPlayerTitle").textContent=item.title||"Sedang diputar";
  $("watchPlayerDescription").textContent=item.description||"";
- $("watchPlayerNote").textContent="Pemutaran berlangsung di halaman CLASSVERSE. Jika sumber menolak pemutaran tertanam, gunakan link video langsung atau link embed yang disediakan pemilik konten.";
- let source;try{source=watchEmbedSource(item.url)}catch(e){$("watchPlayerNote").textContent="Link tontonan tidak valid.";$("watchPlayer").classList.remove("hidden");return}
+
+ $("watchPlayerNote").textContent="Pemutaran berlangsung di halaman CLASSVERSE.";
+
+ let source;
+
+ try{
+  source=watchEmbedSource(item.url);
+ }catch(e){
+  $("watchPlayerNote").textContent="Link tontonan tidak valid.";
+  $("watchPlayer").classList.remove("hidden");
+  return;
+ }
+
  if(source.kind==="video"){
   const video=document.createElement("video");
 
   let videoUrl=source.src;
 
   if(
-    videoUrl.includes("res.cloudinary.com") &&
-    videoUrl.includes("/video/upload/")
+   videoUrl.includes("res.cloudinary.com") &&
+   videoUrl.includes("/video/upload/")
   ){
-    videoUrl=videoUrl.replace(
-      "/video/upload/",
-      "/video/upload/q_auto:good,f_auto,w_1280/"
-    );
+   videoUrl=videoUrl.replace(
+    "/video/upload/",
+    "/video/upload/q_auto:good,f_auto,w_1280/"
+   );
   }
 
   video.src=videoUrl;
@@ -340,16 +356,26 @@ function openWatchPlayer(id){
   video.style.height="100%";
 
   holder.append(video);
-}else{
+
+ }else{
   const frame=document.createElement("iframe");
+
   frame.src=source.src;
   frame.title=item.title||"Pemutar tontonan";
   frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
   frame.allowFullscreen=true;
   frame.referrerPolicy="strict-origin-when-cross-origin";
+
   holder.append(frame);
+ }
+
+ $("watchPlayer").classList.remove("hidden");
+ $("watchPlayer").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
 }
- }else{
+
   const frame=document.createElement("iframe");frame.src=source.src;frame.title=item.title||"Pemutar tontonan";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";holder.append(frame);
  }
  $("watchPlayer").classList.remove("hidden");$("watchPlayer").scrollIntoView({behavior:"smooth",block:"start"});
